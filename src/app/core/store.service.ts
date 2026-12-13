@@ -4,6 +4,7 @@ import {
   WeakPoint, Week, sessionId, todayLocal,
 } from './model';
 import { StorageService } from './storage.service';
+import { ALL_EQUIPMENT, Alternative, EquipId, alternativesFor, buildSimilarMap, exerciseKey } from './equipment';
 
 /** One day on the 30-week path (rest days included). */
 export interface PathItem {
@@ -155,6 +156,27 @@ export class StoreService {
       .filter((l) => l.status === 'done' && l.date === t)
       .sort((a, b) => b.updatedAt - a.updatedAt);
   });
+
+  // ---------- Equipment ----------
+  /** Equipment you have. Until you change it in Setup, it's a full gym. */
+  readonly equipment = computed(() => new Set<EquipId>((this.settings().equipment as EquipId[] | undefined) ?? ALL_EQUIPMENT));
+
+  /** Which exercises can replace which, built from the swap columns of all loaded programs. */
+  readonly similarMap = computed(() => buildSimilarMap(Object.values(this.programs()).filter((p): p is Program => !!p)));
+
+  /** Exercises that can replace this one, the ones you can do first. */
+  alternatives(ex: Exercise, program: ProgramId): Alternative[] {
+    return alternativesFor(ex, this.optionsFor(ex, program), this.similarMap(), this.equipment());
+  }
+
+  /** Demo link for any exercise name found in the programs. */
+  urlFor(name: string): string | undefined {
+    return this.similarMap().info.get(exerciseKey(name))?.url;
+  }
+
+  setEquipment(list: EquipId[]): void {
+    this.updateSettings({ equipment: list });
+  }
 
   /** Weak point chosen for a program (falls back to the general choice). */
   weakPointFor(program: ProgramId): WeakPoint | null {

@@ -30,6 +30,26 @@
   </section>
 
   <section class="card">
+    <h2>My equipment</h2>
+    <p class="small muted">Untick what your gym (or home) doesn't have. When an exercise needs something missing, the workout suggests a swap you can do, with its demo video.</p>
+    <div class="btn-row">
+      @for (p of presets; track p.label) {
+        <button type="button" class="btn" [class.primary]="isPreset(p.items)" [class.ghost]="!isPreset(p.items)" (click)="store.setEquipment(p.items)">{{ p.label }}</button>
+      }
+    </div>
+    <ul class="rows">
+      @for (e of equipmentList; track e.id) {
+        <li>
+          <label class="check">
+            <input type="checkbox" [checked]="hasEquip(e.id)" (change)="toggleEquip(e.id)" />
+            <span><b>{{ e.label }}</b><br /><span class="small muted">{{ e.hint }}</span></span>
+          </label>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>Your logs</h2>
     <div class="btn-row">
       <button type="button" class="btn ghost" (click)="showText.set(!showText())">{{ showText() ? 'Hide' : 'Show my logs as text' }}</button>

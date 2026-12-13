@@ -98,6 +98,8 @@ export interface Settings {
   weakPointUl: string;
   weakPointPpl: string;
   bodyweight: { date: string; kg: number }[];
+  /** Equipment you have (ids from equipment.ts). Missing = full gym. */
+  equipment?: string[];
 }
 
 // ---- The 30-week path ----

@@ -85,6 +85,16 @@
             <span class="chip">Rest {{ r.ex.rest }}</span>
           </div>
 
+          @if (r.suggestion; as sug) {
+            <div class="swap-hint">
+              <p><b>No {{ missingText(r.missing) }}?</b> Try <b>{{ sug.name }}</b> instead, a similar move you can do with what you have.</p>
+              <div class="swap-actions">
+                <button type="button" class="btn primary" (click)="useAlt(i, sug.name)">Use this</button>
+                <app-demo [url]="sug.url" [title]="sug.name" size="small" label="Watch" />
+              </div>
+            </div>
+          }
+
           @if (r.ex.weakPoint && !store.weakPointFor(it.program)) {
             <p class="hint">Pick your weak point in the Guide to see which exercise to do here.
               <button type="button" class="btn link inline" (click)="ui.go('guide')">Open Guide</button></p>
@@ -151,6 +161,41 @@
                 }
               </ul>
             </details>
+          }
+
+          @if (r.alts.length > 1) {
+            <button type="button" class="btn link" (click)="toggleAlt(i)" [attr.aria-expanded]="altOpen() === i">
+              {{ altOpen() === i ? 'Hide other exercises' : 'Machine busy or missing? See other exercises' }}
+            </button>
+          }
+          @if (altOpen() === i) {
+            <div class="alt-panel">
+              <p class="small muted">Do one of these instead. Ones that fit your equipment come first.
+                <button type="button" class="btn link inline" (click)="ui.go('setup')">Change my equipment</button></p>
+              <ul class="rows">
+                @for (a of r.alts; track a.name) {
+                  <li class="alt" [class.cant]="!a.fits">
+                    <div class="alt-head">
+                      <b>{{ a.name }}</b>
+                      <div class="chips">
+                        @if (a.source === 'plan') { <span class="chip ink">In the plan</span> }
+                        @if (a.source === 'swap') { <span class="chip">Coach's swap</span> }
+                        @if (a.source === 'similar') { <span class="chip">Similar move</span> }
+                        <span class="chip" [class.ok]="a.fits" [class.warn]="!a.fits">{{ a.fits ? '✓ ' : '✕ ' }}{{ needsText(a.needs) }}</span>
+                      </div>
+                    </div>
+                    <div class="swap-actions">
+                      @if (a.name === r.log.performed) {
+                        <span class="chip yellow">Doing this</span>
+                      } @else {
+                        <button type="button" class="btn ghost" (click)="useAlt(i, a.name)">Use this</button>
+                      }
+                      <app-demo [url]="a.url" [title]="a.name" size="small" label="Watch" />
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
           }
 
           <button type="button" class="btn link" (click)="toggleSkipEx(i)">

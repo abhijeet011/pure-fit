@@ -3,6 +3,7 @@ import { PHASES, Program } from '../core/model';
 import { parseSheet } from '../core/parser';
 import { StoreService } from '../core/store.service';
 import { UiService } from '../core/ui.service';
+import { EQUIPMENT, EQUIPMENT_PRESETS, EquipId } from '../core/equipment';
 
 type Confirm = '' | 'reset' | 'remove';
 
@@ -20,6 +21,25 @@ export class SetupView {
   protected showText = signal(false);
   protected copied = signal(false);
   protected confirm = signal<Confirm>('');
+
+  protected equipmentList = EQUIPMENT;
+  protected presets = EQUIPMENT_PRESETS;
+
+  protected hasEquip(id: EquipId): boolean {
+    return this.store.equipment().has(id);
+  }
+
+  protected toggleEquip(id: EquipId): void {
+    const set = new Set(this.store.equipment());
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    this.store.setEquipment(EQUIPMENT.map((e) => e.id).filter((e) => set.has(e)));
+  }
+
+  protected isPreset(items: EquipId[]): boolean {
+    const cur = this.store.equipment();
+    return cur.size === items.length && items.every((i) => cur.has(i));
+  }
 
   protected chips = computed(() => PHASES.map((p) => ({ phase: p, program: this.store.programs()[p.program] || null })));
   protected text = computed(() => (this.showText() ? this.store.logsText() : ''));

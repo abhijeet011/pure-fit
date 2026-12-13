@@ -256,3 +256,14 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Equipment swaps */
+.swap-hint { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--yellow) 35%, transparent); font-size: 14px; }
+.swap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.swap-actions .player { flex-basis: 100%; }
+.alt-panel { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--soft); }
+.alt { display: grid; gap: 8px; }
+.alt-head { display: grid; gap: 6px; }
+.alt.cant > .alt-head b { color: var(--muted); }
+.check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; min-height: 44px; padding: 4px 0; }
+.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--orange); }

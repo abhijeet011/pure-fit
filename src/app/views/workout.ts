@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Exercise, SessionLog } from '../core/model';
 import { StoreService } from '../core/store.service';
 import { UiService } from '../core/ui.service';
+import { EquipId, equipLabel, equipmentFor } from '../core/equipment';
 import { DemoVideo } from './demo-video';
 
 @Component({
@@ -13,6 +14,8 @@ export class WorkoutView {
   protected store = inject(StoreService);
   protected ui = inject(UiService);
   protected confirmSkip = signal(false);
+  /** Index of the exercise whose "Equipment not available?" list is open (-1 = none). */
+  protected altOpen = signal(-1);
 
   protected item = computed(() => this.store.pathByKey().get(this.ui.openKey()) || null);
   protected log = computed(() => {
@@ -33,11 +36,19 @@ export class WorkoutView {
     const hist = this.store.history();
     return it.day.exercises.map((ex, i) => {
       const exLog = log.exercises[i];
-      const opts = this.store.optionsFor(ex, it.program);
+      const opts = [...this.store.optionsFor(ex, it.program)];
+      // A swap picked from the "similar" list isn't in the sheet's options: keep it selectable.
+      if (exLog.performed && !opts.some((o) => o.name === exLog.performed)) {
+        opts.push({ name: exLog.performed, url: this.store.urlFor(exLog.performed) });
+      }
       const chosen = opts.find((o) => o.name === exLog.performed);
-      const url = chosen ? chosen.url : exLog.performed === ex.name ? ex.url : undefined;
+      const url = chosen?.url || this.store.urlFor(exLog.performed) || (exLog.performed === ex.name ? ex.url : undefined);
       const past = (hist.get(exLog.performed) || []).filter((h) => h.key !== it.key);
-      return { ex, log: exLog, opts, url, last: past[past.length - 1] || null };
+      const have = this.store.equipment();
+      const missing = equipmentFor(exLog.performed).filter((e) => !have.has(e));
+      const alts = this.store.alternatives(ex, it.program);
+      const suggestion = missing.length ? alts.find((a) => a.fits && a.name !== exLog.performed) || null : null;
+      return { ex, log: exLog, opts, url, last: past[past.length - 1] || null, missing, alts, suggestion };
     });
   });
 
@@ -110,6 +121,26 @@ export class WorkoutView {
 
   protected choose(ei: number, name: string): void {
     this.edit((l) => (l.exercises[ei].performed = name));
+  }
+
+  /** Swap to another exercise from the suggestions and close the list. */
+  protected useAlt(ei: number, name: string): void {
+    this.choose(ei, name);
+    this.altOpen.set(-1);
+    this.ui.playing.set('');
+  }
+
+  protected toggleAlt(ei: number): void {
+    this.altOpen.set(this.altOpen() === ei ? -1 : ei);
+  }
+
+  /** "a cable machine" style text for the missing equipment. */
+  protected missingText(ids: EquipId[]): string {
+    return ids.map((i) => equipLabel(i).toLowerCase()).join(' or ');
+  }
+
+  protected needsText(ids: EquipId[]): string {
+    return ids.length ? ids.map((i) => equipLabel(i)).join(' + ') : 'No equipment';
   }
 
   protected toggleSkipEx(ei: number): void {
