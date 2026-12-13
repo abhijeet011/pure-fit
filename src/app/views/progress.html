@@ -1,0 +1,85 @@
+<header class="band">
+  <div class="wrap">
+    <div class="eyebrow">How far you've come</div>
+    <h1>Progress</h1>
+  </div>
+</header>
+
+<div class="wrap stack">
+  <div class="tiles">
+    <div class="tile"><b>{{ stats().week }}<small>/30</small></b><span>Current week</span></div>
+    <div class="tile"><b>{{ stats().done }}<small>/{{ stats().total }}</small></b><span>Workouts done</span></div>
+    <div class="tile"><b>{{ stats().last7 }}</b><span>Workouts, last 7 days</span></div>
+    <div class="tile"><b>{{ stats().sets }}</b><span>Sets ticked</span></div>
+  </div>
+
+  <section class="card">
+    <h2>Bodyweight</h2>
+    <form class="inline-form" (submit)="$event.preventDefault(); saveBw()">
+      <label class="sr-only" for="bw">Bodyweight in kg</label>
+      <input id="bw" type="text" inputmode="decimal" placeholder="Today's weight, kg" [value]="bwInput()"
+             (input)="bwInput.set($any($event.target).value)" />
+      <button type="submit" class="btn primary">Save</button>
+    </form>
+    @if (bw().avg !== null) {
+      <p class="small">7-day average: <b>{{ bw().avg!.toFixed(1) }} kg</b></p>
+    }
+    @if (bw().chart; as c) {
+      <svg class="chart" viewBox="0 0 300 90" role="img" [attr.aria-label]="'Bodyweight from ' + c.min + ' to ' + c.max + ' kg'">
+        <polyline [attr.points]="c.points" />
+        @for (d of c.dots; track $index) { <circle [attr.cx]="d.x" [attr.cy]="d.y" r="3" /> }
+      </svg>
+    }
+    @if (bw().entries.length) {
+      <ul class="rows">
+        @for (b of bw().entries; track b.date) {
+          <li class="line">
+            <span>{{ b.date }} · <b>{{ b.kg }} kg</b></span>
+            <button type="button" class="icon-btn" (click)="store.removeBodyweight(b.date)" [attr.aria-label]="'Remove ' + b.date">×</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted small">Weigh in a few mornings a week; the 7-day average smooths out daily swings.</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Strength by exercise</h2>
+    @if (!exercises().length) {
+      <p class="muted small">Tick sets with a weight in a workout and they show up here.</p>
+    }
+    <ul class="ex-rows">
+      @for (e of exercises(); track e.name) {
+        <li>
+          <button type="button" class="ex-row" (click)="toggle(e.name)" [attr.aria-expanded]="openEx() === e.name">
+            <span class="ex-name">{{ e.name }}</span>
+            <span class="small muted nowrap">best {{ e.best }} kg · {{ e.sessions.length }}×</span>
+          </button>
+          @if (openEx() === e.name) {
+            <div class="ex-detail">
+              @if (e.chart; as c) {
+                <svg class="chart" viewBox="0 0 300 90" role="img" [attr.aria-label]="'Heaviest set from ' + c.min + ' to ' + c.max + ' kg'">
+                  <polyline [attr.points]="c.points" />
+                  @for (d of c.dots; track $index) { <circle [attr.cx]="d.x" [attr.cy]="d.y" r="3" /> }
+                </svg>
+              }
+              <table class="table small">
+                <thead><tr><th>Date</th><th>Sets</th><th>Top</th></tr></thead>
+                <tbody>
+                  @for (s of e.sessions.slice().reverse(); track s.key) {
+                    <tr>
+                      <td class="nowrap">{{ s.date }}</td>
+                      <td>@for (x of s.sets; track $index; let l = $last) { {{ x.kg }}×{{ x.reps || '?' }}{{ l ? '' : ' · ' }} }</td>
+                      <td class="nowrap"><b>{{ s.top }} kg</b></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>

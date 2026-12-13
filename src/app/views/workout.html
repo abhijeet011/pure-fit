@@ -1,0 +1,198 @@
+@if (item(); as it) {
+  <header class="band">
+    <div class="wrap">
+      <button type="button" class="back" (click)="back()">‹ Back</button>
+      <div class="eyebrow">Week {{ it.journeyWeek }} of 30 · {{ it.phase.level }} · {{ it.phase.title }}</div>
+      <h1>{{ it.day.name }}</h1>
+      @if (!it.day.rest) {
+        <div class="band-progress">
+          <div class="bar light"><span [style.width.%]="totals().total ? (totals().ticked / totals().total) * 100 : 0"></span></div>
+          <div class="small">{{ totals().ticked }} of {{ totals().total }} sets ticked</div>
+        </div>
+      }
+    </div>
+  </header>
+
+  <div class="wrap stack">
+    @if (status() === 'done' || status() === 'skipped') {
+      <div class="card notice">
+        <span>This day is marked <b>{{ status() === 'done' ? 'done' : 'skipped' }}</b>.</span>
+        <button type="button" class="btn ghost" (click)="reopen()">Reopen</button>
+      </div>
+    }
+
+    @if (it.day.rest) {
+      <section class="card">
+        <div class="chips">
+          <span class="chip">{{ it.weekInfo.block }}</span>
+          @if (it.weekInfo.deload) { <span class="chip yellow">Lighter week</span> }
+        </div>
+        <h2>{{ it.day.optionalRest ? 'Optional rest day' : 'Rest day' }}</h2>
+        <p>{{ it.day.optionalRest ? 'Rest if you need it, or move on to the next workout.' : 'No training today. Sleep well and eat enough protein.' }}</p>
+        @if (status() !== 'done') {
+          <button type="button" class="btn primary big" (click)="restDone()">Mark rest day done</button>
+        }
+        @if (it.day.optionalRest && status() === '') {
+          <button type="button" class="btn ghost big" (click)="skipDay()">Skip rest, next workout</button>
+        }
+      </section>
+    } @else if (log(); as log) {
+      <!-- Warm-up -->
+      <section class="card">
+        <div class="spread">
+          <h2>Warm-up</h2>
+          <button type="button" class="tick" [class.on]="log.warmupDone" (click)="toggleWarmup()"
+                  [attr.aria-pressed]="log.warmupDone" aria-label="Warm-up done">✓</button>
+        </div>
+        @if (intro(); as intro) {
+          @if (intro.general) { <p class="muted small pre">{{ intro.general }}</p> }
+          <ul class="rows">
+            @for (w of intro.generalItems; track $index) {
+              <li class="line">
+                <div><b>{{ w.amount }}</b> · {{ w.name }}</div>
+                <app-demo [url]="w.url" [title]="w.name" size="small" label="Watch" />
+              </li>
+            }
+          </ul>
+          <details>
+            <summary>How warm-up sets work</summary>
+            @if (intro.specific) { <p class="pre">{{ intro.specific }}</p> }
+            <ul class="plain-list">
+              @for (w of intro.specificItems; track $index) {
+                <li><b>{{ w.amount }}</b> · {{ w.name }}</li>
+              }
+            </ul>
+          </details>
+        }
+      </section>
+
+      <!-- Exercises -->
+      @for (r of rows(); track $index; let i = $index; let count = $count) {
+        <section class="card exercise" [class.skipped]="r.log.skipped">
+          <div class="chips">
+            <span class="chip ink">{{ i + 1 }} of {{ count }}</span>
+            @if (r.ex.technique) { <span class="chip orange">Last set: {{ r.ex.technique }}</span> }
+          </div>
+          <h2 class="ex-title">{{ r.log.performed }}</h2>
+          @if (r.log.performed !== r.ex.name) { <p class="muted small">In the plan: {{ r.ex.name }}</p> }
+
+          <app-demo [url]="r.url" [title]="r.log.performed" />
+
+          <div class="chips">
+            <span class="chip">Warm-up: {{ r.ex.warmupSets }} {{ setWord(r.ex.warmupSets) }}</span>
+            <span class="chip">{{ r.ex.sets }} × {{ r.ex.reps }}</span>
+            <span class="chip">Effort {{ r.ex.rpeEarly }} → {{ r.ex.rpeLast }}</span>
+            <span class="chip">Rest {{ r.ex.rest }}</span>
+          </div>
+
+          @if (r.ex.weakPoint && !store.weakPointFor(it.program)) {
+            <p class="hint">Pick your weak point in the Guide to see which exercise to do here.
+              <button type="button" class="btn link inline" (click)="ui.go('guide')">Open Guide</button></p>
+          }
+
+          @if (r.opts.length > 1) {
+            <label class="field">
+              <span>Exercise you're doing</span>
+              <select (change)="choose(i, $any($event.target).value)">
+                @for (o of r.opts; track o.name; let oi = $index) {
+                  <option [value]="o.name" [selected]="o.name === r.log.performed">
+                    {{ r.ex.weakPoint ? 'Option: ' + o.name : (oi === 0 ? o.name + ' (plan)' : 'Swap: ' + o.name) }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+
+          @if (r.last; as last) {
+            <div class="last">
+              <span class="small">Last time ({{ last.date }}):
+                @for (s of last.sets; track $index; let l = $last) { {{ s.kg }} kg × {{ s.reps || '?' }}{{ l ? '' : ' · ' }} }
+              </span>
+              <button type="button" class="btn ghost small-btn" (click)="useLast(i)">Use these weights</button>
+            </div>
+          }
+
+          @if (!r.log.skipped) {
+            <div class="sets" role="group" [attr.aria-label]="r.log.performed + ' sets'">
+              <div class="set-row head"><span>Set</span><span>kg</span><span>Reps</span><span class="c">Done</span></div>
+              @for (s of r.log.sets; track $index; let si = $index; let lastSet = $last) {
+                <div class="set-row" [class.done]="s.done">
+                  <span class="set-no">{{ si + 1 }}@if (lastSet) { <small>last</small> }</span>
+                  <input type="text" inputmode="decimal" autocomplete="off" [value]="s.kg" placeholder="kg"
+                         [attr.aria-label]="'Set ' + (si + 1) + ' weight in kg'"
+                         (input)="setKg(i, si, $any($event.target).value)" />
+                  <input type="text" inputmode="numeric" autocomplete="off" [value]="s.reps" [placeholder]="targetReps(r.ex, si)"
+                         [attr.aria-label]="'Set ' + (si + 1) + ' reps'"
+                         (input)="setReps(i, si, $any($event.target).value)" />
+                  <button type="button" class="tick" [class.on]="s.done" (click)="tick(i, si)"
+                          [attr.aria-pressed]="s.done" [attr.aria-label]="'Set ' + (si + 1) + ' done'">✓</button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (r.ex.note) {
+            <details>
+              <summary>Coach's tip</summary>
+              <p>{{ r.ex.note }}</p>
+            </details>
+          }
+          @if (r.opts.length > 1) {
+            <details>
+              <summary>{{ r.ex.weakPoint ? 'Options for your weak point' : 'Swap options' }}</summary>
+              <ul class="rows">
+                @for (o of r.opts; track o.name; let oi = $index) {
+                  @if (r.ex.weakPoint || oi > 0) {
+                    <li class="line">
+                      <div>{{ o.name }}</div>
+                      <app-demo [url]="o.url" [title]="o.name" size="small" label="Watch" />
+                    </li>
+                  }
+                }
+              </ul>
+            </details>
+          }
+
+          <button type="button" class="btn link" (click)="toggleSkipEx(i)">
+            {{ r.log.skipped ? 'Undo skip' : 'Skip this exercise' }}
+          </button>
+        </section>
+      }
+
+      <!-- Finish -->
+      <section class="card">
+        <label class="field">
+          <span>Notes</span>
+          <textarea rows="3" [value]="log.notes" placeholder="How did it feel? Anything to remember next time?"
+                    (input)="setNotes($any($event.target).value)"></textarea>
+        </label>
+        @if (status() !== 'done') {
+          <button type="button" class="btn primary big" (click)="finish()">
+            Finish workout{{ totals().open ? ' (' + totals().open + ' sets not ticked)' : '' }}
+          </button>
+        } @else {
+          <button type="button" class="btn primary big" (click)="finish()">Save changes</button>
+        }
+        @if (status() !== 'skipped' && status() !== 'done') {
+          @if (confirmSkip()) {
+            <div class="confirm-inline">
+              <span>Skip the whole day?</span>
+              <button type="button" class="btn danger" (click)="skipDay()">Yes, skip</button>
+              <button type="button" class="btn ghost" (click)="confirmSkip.set(false)">Keep going</button>
+            </div>
+          } @else {
+            <button type="button" class="btn link" (click)="confirmSkip.set(true)">Skip this whole day</button>
+          }
+        }
+      </section>
+    }
+  </div>
+} @else {
+  <header class="band"><div class="wrap"><div class="eyebrow">Workout</div><h1>Nothing open</h1></div></header>
+  <div class="wrap stack">
+    <section class="card">
+      <p>Pick a day from Today or the 30-week plan.</p>
+      <button type="button" class="btn primary big" (click)="ui.go('today')">Go to Today</button>
+    </section>
+  </div>
+}

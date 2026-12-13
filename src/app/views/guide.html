@@ -1,0 +1,93 @@
+<header class="band">
+  <div class="wrap">
+    <div class="eyebrow">Plain words</div>
+    <h1>Guide</h1>
+  </div>
+</header>
+
+<div class="wrap stack">
+  <section class="card">
+    <h2>What the numbers mean</h2>
+    <dl class="gloss">
+      <dt>Warm-up sets</dt>
+      <dd>Lighter sets before your real sets, to get the movement grooved. They are not logged. "1-2" means one or two.</dd>
+      <dt>Sets × reps</dt>
+      <dd>"3 × 10-12" means three working sets of 10 to 12 repetitions each. Pick a weight that lands you in that range.</dd>
+      <dt>Effort (RPE)</dt>
+      <dd>How hard a set feels, out of 10. <b>10 = no reps left</b>, you could not do one more. 8 = about two reps left. "~7-8 → ~8-9" is the effort for the early sets, then the last set.</dd>
+      <dt>Rest</dt>
+      <dd>Time between sets. Ticking a set starts the rest timer for you.</dd>
+      <dt>Last-set technique</dt>
+      <dd>An extra push on the final set only, such as long-length partials (half reps in the stretched position) or myo-reps (short rest, then mini-sets). Watch the demo if unsure.</dd>
+      <dt>Getting stronger</dt>
+      <dd>When you reach the top of the rep range at the right effort, add a little weight next time. "Last time" in each exercise shows what you did.</dd>
+      <dt>Lighter week</dt>
+      <dd>A planned easier week (deload) to let your body recover before the next block. Keep the weights, cut the effort.</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Your weak point</h2>
+    <p class="muted small">Weak point exercises in the plan use the options for the body part you pick here.</p>
+    @if (!store.weakPoints().length) {
+      <p class="muted">Load a program in Setup to see the weak point table.</p>
+    }
+    <div class="wp-list" role="radiogroup" aria-label="Weak point">
+      @for (w of store.weakPoints(); track w.name) {
+        @let on = store.settings().weakPoint === w.name;
+        <div class="wp" [class.on]="on">
+          <label class="radio">
+            <input type="radio" name="weak-point" [value]="w.name" [checked]="on" (change)="chooseWeakPoint(w.name)" />
+            <span>{{ w.name }}</span>
+          </label>
+          @if (on) {
+            <div class="wp-body">
+              <h4>Weak point exercise 1 · pick one</h4>
+              <ul class="rows">
+                @for (o of w.options1; track o.name) {
+                  <li class="line"><div>{{ o.name }}</div><app-demo [url]="o.url" [title]="o.name" size="small" label="Watch" /></li>
+                }
+              </ul>
+              <h4>Weak point exercise 2 · pick one</h4>
+              <ul class="rows">
+                @for (o of w.options2; track o.name) {
+                  <li class="line"><div>{{ o.name }}</div><app-demo [url]="o.url" [title]="o.name" size="small" label="Watch" /></li>
+                }
+              </ul>
+              @if (w.advice) { <p class="small pre">{{ w.advice }}</p> }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (loaded().length) {
+    <section class="card">
+      <div class="tabs" role="tablist">
+        @for (p of loaded(); track p.program) {
+          <button type="button" role="tab" [class.on]="tab() === p.program" [attr.aria-selected]="tab() === p.program"
+                  (click)="pick(p.program)">{{ p.title }}</button>
+        }
+      </div>
+      @if (program(); as prog) {
+        <h3>Important notes</h3>
+        <ul class="plain-list">
+          @for (n of prog.info.notes; track $index) { <li>{{ n }}</li> }
+        </ul>
+        <h3>General warm-up</h3>
+        @if (prog.info.intro.general) { <p class="small muted pre">{{ prog.info.intro.general }}</p> }
+        <ul class="rows">
+          @for (w of prog.info.intro.generalItems; track $index) {
+            <li class="line"><div><b>{{ w.amount }}</b> · {{ w.name }}</div><app-demo [url]="w.url" [title]="w.name" size="small" label="Watch" /></li>
+          }
+        </ul>
+        <h3>Warm-up sets</h3>
+        @if (prog.info.intro.specific) { <p class="small pre">{{ prog.info.intro.specific }}</p> }
+        <ul class="plain-list">
+          @for (w of prog.info.intro.specificItems; track $index) { <li><b>{{ w.amount }}</b> · {{ w.name }}</li> }
+        </ul>
+      }
+    </section>
+  }
+</div>

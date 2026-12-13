@@ -1,0 +1,41 @@
+<main class="screen" [class.with-timer]="ui.restActive()">
+  @switch (ui.view()) {
+    @case ('today') { <app-today /> }
+    @case ('workout') { <app-workout /> }
+    @case ('plan') { <app-plan /> }
+    @case ('progress') { <app-progress /> }
+    @case ('guide') { <app-guide /> }
+    @case ('setup') { <app-setup /> }
+  }
+  @if (storage.error()) {
+    <p class="wrap"><span class="chip warn">{{ storage.error() }}</span></p>
+  }
+</main>
+
+@if (ui.restActive()) {
+  <div class="timer" role="timer" aria-live="polite">
+    <div class="timer-row wrap">
+      <div>
+        <div class="eyebrow">{{ ui.restFinished() ? 'Rest over' : 'Rest' }}{{ ui.restLabel() ? ' · ' + ui.restLabel() : '' }}</div>
+        <div class="timer-num">{{ ui.restFinished() ? 'Go!' : fmt(ui.restLeft()) }}</div>
+      </div>
+      <div class="timer-btns">
+        <button type="button" class="btn ghost-dark" (click)="ui.addRest(30)">+30s</button>
+        <button type="button" class="btn ghost-dark" (click)="ui.stopRest()">{{ ui.restFinished() ? 'Close' : 'Skip' }}</button>
+      </div>
+    </div>
+    <div class="timer-line"><span [style.width.%]="ui.restFraction() * 100"></span></div>
+  </div>
+}
+
+<nav class="nav" aria-label="Main">
+  <div class="nav-in">
+    @for (n of nav; track n.view) {
+      <button type="button" [class.on]="isActive(n.view)" (click)="ui.go(n.view)"
+              [attr.aria-current]="isActive(n.view) ? 'page' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="n.icon" /></svg>
+        <span>{{ n.label }}</span>
+      </button>
+    }
+  </div>
+</nav>

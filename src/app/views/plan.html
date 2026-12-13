@@ -1,0 +1,57 @@
+<header class="band">
+  <div class="wrap">
+    <div class="eyebrow">Beginner → Intermediate → Advanced</div>
+    <h1>Your 30 weeks</h1>
+  </div>
+</header>
+
+<div class="wrap stack">
+  <div class="legend small">
+    <span><i class="day-btn done sample"></i>Done</span>
+    <span><i class="day-btn next sample"></i>Next</span>
+    <span><i class="day-btn progress sample"></i>Started</span>
+    <span><i class="day-btn skipped sample"></i>Skipped</span>
+  </div>
+
+  @for (p of phases(); track p.phase.program) {
+    <section class="card">
+      <div class="spread">
+        <div>
+          <div class="eyebrow-ink">Weeks {{ p.phase.firstWeek }}–{{ p.phase.firstWeek + 9 }} · {{ p.phase.level }}</div>
+          <h2>{{ p.phase.title }}</h2>
+        </div>
+        @if (p.loaded) {
+          <span class="small muted nowrap">{{ p.done }} of {{ p.total }} workouts done</span>
+        }
+      </div>
+      @if (p.loaded) {
+        <div class="bar"><span [style.width.%]="p.total ? (p.done / p.total) * 100 : 0"></span></div>
+        <div class="weeks">
+          @for (w of p.weeks; track w.journeyWeek) {
+            <div class="week-row">
+              <div class="week-num">
+                <b>{{ w.journeyWeek }}</b>
+                <span class="tiny" [class.lighter]="w.label === 'lighter'">{{ w.label }}</span>
+              </div>
+              <div class="week-days">
+                @for (d of w.items; track d.key) {
+                  @let s = store.statusOf(d.key);
+                  <button type="button" class="day-btn" [class.rest]="d.day.rest" [class.done]="s === 'done'"
+                          [class.next]="d.key === nextKey()" [class.skipped]="s === 'skipped'"
+                          [class.progress]="s === 'in-progress' && d.key !== nextKey()"
+                          [attr.aria-label]="'Week ' + w.journeyWeek + ', ' + d.day.name + (s ? ', ' + s : '')"
+                          (click)="ui.openWorkout(d.key)">
+                    {{ s === 'done' ? '✓ ' : '' }}{{ short(d) }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="muted">Not loaded yet.</p>
+        <button type="button" class="btn ghost" (click)="ui.go('setup')">Load it in Setup</button>
+      }
+    </section>
+  }
+</div>
