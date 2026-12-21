@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { App as NativeApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { StorageService } from './core/storage.service';
 import { UiService, View } from './core/ui.service';
 import { TodayView } from './views/today';
@@ -30,6 +32,19 @@ export class App {
   constructor() {
     // Write any debounced typing before the tab goes away.
     window.addEventListener('pagehide', () => this.storage.flushAll());
+
+    // Android app only: the phone's Back button closes a video or goes back a screen.
+    if (Capacitor.isNativePlatform()) {
+      NativeApp.addListener('backButton', () => this.onBack());
+      NativeApp.addListener('pause', () => this.storage.flushAll()); // app sent to background
+    }
+  }
+
+  private onBack(): void {
+    if (this.ui.playing()) this.ui.playing.set('');
+    else if (this.ui.view() === 'workout') this.ui.go(this.ui.backTo());
+    else if (this.ui.view() !== 'today') this.ui.go('today');
+    else NativeApp.exitApp();
   }
 
   protected isActive(v: View): boolean {

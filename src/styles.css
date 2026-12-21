@@ -267,3 +267,6 @@ textarea { resize: vertical; }
 .alt.cant > .alt-head b { color: var(--muted); }
 .check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; min-height: 44px; padding: 4px 0; }
 .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--orange); }
+
+/* Shown on top of the video when YouTube won't play it inside the app */
+.player-error { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; text-align: center; background: #111; color: #fff; font-size: 14px; }

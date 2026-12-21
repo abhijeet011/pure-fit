@@ -42,3 +42,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Never upload the paid program files or the Android signing key
+*.xlsx
+*.pdf
+*.jks
+*.keystore
+android-signing-key*
