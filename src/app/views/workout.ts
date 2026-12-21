@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Exercise, SessionLog } from '../core/model';
 import { StoreService } from '../core/store.service';
 import { UiService } from '../core/ui.service';
 import { EquipId, equipLabel, equipmentFor } from '../core/equipment';
 import { DemoVideo } from './demo-video';
+import { PlayInput, PlayerService, withSegmentEnds } from '../core/player.service';
 
 @Component({
   selector: 'app-workout',
@@ -13,6 +14,7 @@ import { DemoVideo } from './demo-video';
 export class WorkoutView {
   protected store = inject(StoreService);
   protected ui = inject(UiService);
+  protected player = inject(PlayerService);
   protected confirmSkip = signal(false);
   /** Index of the exercise whose "Equipment not available?" list is open (-1 = none). */
   protected altOpen = signal(-1);
@@ -51,6 +53,35 @@ export class WorkoutView {
       return { ex, log: exLog, opts, url, last: past[past.length - 1] || null, missing, alts, suggestion };
     });
   });
+
+  /** Today's videos, in order: warm-up moves, then each exercise you're doing. */
+  protected playlist = computed<PlayInput[]>(() => {
+    const it = this.item();
+    if (!it || it.day.rest) return [];
+    const warm = withSegmentEnds(this.intro()?.generalItems.filter((w) => !!w.url) || []).map((w) => ({
+      title: w.name, url: w.url, end: w.end, loop: true, clipPrefix: 'warmup:', note: `Warm-up · ${w.amount}`,
+    }));
+    const exercises = this.rows()
+      .map((r, i) => ({ title: r.log.performed, url: r.url, note: `Exercise ${i + 1} · ${r.ex.sets} × ${r.ex.reps}` }))
+      .filter((x) => !!x.url);
+    return [...warm, ...exercises];
+  });
+
+  constructor() {
+    // Keep the player's playlist in step with this workout (and with any swaps you make).
+    effect(() => {
+      const list = this.playlist();
+      const it = this.item();
+      if (!it || !list.length) return;
+      untracked(() => this.player.setPlaylist(list, `${it.day.name} · week ${it.journeyWeek}`));
+    });
+  }
+
+  /** Start today's playlist from the first video and open the list. */
+  protected playAll(): void {
+    this.player.play(0);
+    this.player.listOpen.set(true);
+  }
 
   protected totals = computed(() => {
     let total = 0;
@@ -127,7 +158,6 @@ export class WorkoutView {
   protected useAlt(ei: number, name: string): void {
     this.choose(ei, name);
     this.altOpen.set(-1);
-    this.ui.playing.set('');
   }
 
   protected toggleAlt(ei: number): void {

@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 
 export type View = 'today' | 'workout' | 'plan' | 'progress' | 'guide' | 'setup';
 
-/** Which screen shows, the open session, the rest timer and the playing video. */
+/** Which screen shows, the open session and the rest timer. (Videos: see PlayerService.) */
 @Injectable({ providedIn: 'root' })
 export class UiService {
   readonly view = signal<View>('today');
@@ -10,8 +10,6 @@ export class UiService {
   readonly openKey = signal('');
   /** Screen to return to from Workout. */
   readonly backTo = signal<View>('today');
-  /** URL of the demo video playing now ('' = none). */
-  readonly playing = signal('');
 
   // ---- Rest timer ----
   readonly restTotal = signal(0);
@@ -31,7 +29,6 @@ export class UiService {
   private audio: AudioContext | null = null;
 
   go(view: View): void {
-    if (view !== this.view()) this.playing.set('');
     this.view.set(view);
     window.scrollTo({ top: 0 });
   }
@@ -39,7 +36,6 @@ export class UiService {
   openWorkout(key: string): void {
     const from = this.view();
     if (from !== 'workout') this.backTo.set(from);
-    if (key !== this.openKey()) this.playing.set('');
     this.openKey.set(key);
     this.go('workout');
   }

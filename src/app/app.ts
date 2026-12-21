@@ -3,6 +3,8 @@ import { App as NativeApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { StorageService } from './core/storage.service';
 import { UiService, View } from './core/ui.service';
+import { PlayerService } from './core/player.service';
+import { PlayerView } from './views/player';
 import { TodayView } from './views/today';
 import { PlanView } from './views/plan';
 import { WorkoutView } from './views/workout';
@@ -14,12 +16,13 @@ interface NavItem { view: View; label: string; icon: string }
 
 @Component({
   selector: 'app-root',
-  imports: [TodayView, PlanView, WorkoutView, ProgressView, GuideView, SetupView],
+  imports: [PlayerView, TodayView, PlanView, WorkoutView, ProgressView, GuideView, SetupView],
   templateUrl: './app.html',
 })
 export class App {
   protected storage = inject(StorageService);
   protected ui = inject(UiService);
+  private player = inject(PlayerService);
 
   protected readonly nav: NavItem[] = [
     { view: 'today', label: 'Today', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
@@ -41,7 +44,7 @@ export class App {
   }
 
   private onBack(): void {
-    if (this.ui.playing()) this.ui.playing.set('');
+    if (this.player.open()) this.player.close();
     else if (this.ui.view() === 'workout') this.ui.go(this.ui.backTo());
     else if (this.ui.view() !== 'today') this.ui.go('today');
     else NativeApp.exitApp();

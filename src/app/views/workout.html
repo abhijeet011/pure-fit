@@ -37,6 +37,12 @@
         }
       </section>
     } @else if (log(); as log) {
+      @if (playlist().length) {
+        <button type="button" class="btn ghost play-all" (click)="playAll()">
+          <span class="play" aria-hidden="true"></span> Play all {{ playlist().length }} videos for today
+        </button>
+      }
+
       <!-- Warm-up -->
       <section class="card">
         <div class="spread">

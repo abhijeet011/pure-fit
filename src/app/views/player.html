@@ -1,0 +1,91 @@
+@if (player.current(); as c) {
+  <section class="player-dock" aria-label="Video player">
+    <div class="player-in">
+      <div class="frame">
+        @if (showClip() && clipUrl()) {
+          <video [src]="clipUrl()" controls autoplay playsinline [loop]="player.loop()" (ended)="ended()"></video>
+        } @else if (c.yt && online()) {
+          <iframe #frame [src]="embedUrl()" [title]="c.title + ' demo video'"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+                  referrerpolicy="strict-origin-when-cross-origin" (load)="listen()"></iframe>
+          @if (error()) {
+            <div class="player-error">
+              <p>This video can't play inside the app (YouTube error {{ error() }}).</p>
+              <a class="btn primary" [href]="c.url" target="_blank" rel="noopener">Open in YouTube</a>
+            </div>
+          }
+        } @else {
+          <div class="player-error">
+            <p>{{ c.yt ? "You're offline, so the YouTube demo can't play." : 'No demo video for this exercise.' }}<br>
+              Add your own clip and it plays here anytime, even offline.</p>
+            <button type="button" class="btn primary" (click)="pick.click()">Add my clip</button>
+          </div>
+        }
+      </div>
+
+      <div class="pl-bar">
+        <div class="pl-now">
+          <b>{{ c.title }}</b>
+          <span>{{ player.index() + 1 }} of {{ player.items().length }}{{ c.note ? ' · ' + c.note : '' }}{{ hasClip() && !useYouTube() ? ' · my clip' : '' }}</span>
+        </div>
+        <button type="button" class="icon-btn" (click)="player.prev()" [disabled]="!player.hasPrev()" aria-label="Previous video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5 9 12l9 7z" /></svg>
+        </button>
+        <button type="button" class="icon-btn" (click)="player.next()" [disabled]="!player.hasNext()" aria-label="Next video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z" /></svg>
+        </button>
+        <button type="button" class="icon-btn" [class.on]="player.listOpen()" (click)="toggleList()"
+                [attr.aria-expanded]="player.listOpen()" aria-label="Playlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 14v6l4-3z" /></svg>
+        </button>
+        <button type="button" class="icon-btn" (click)="player.close()" aria-label="Close video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      @if (player.listOpen()) {
+        <div class="pl-panel">
+          <div class="pl-head">{{ player.listTitle() || 'Playlist' }}</div>
+          <ol class="pl-list">
+            @for (it of player.items(); track it.id; let i = $index) {
+              <li>
+                <button type="button" class="pl-item" [class.on]="i === player.index()" (click)="player.play(i)"
+                        [attr.aria-current]="i === player.index() ? 'true' : null">
+                  <span class="pl-thumb">
+                    @if (it.yt) { <img [src]="thumb(it)" alt="" loading="lazy" (error)="$any($event.target).remove()"> }
+                    <span class="pl-num">{{ i === player.index() ? '▶' : i + 1 }}</span>
+                  </span>
+                  <span class="pl-text">
+                    <b>{{ it.title }}</b>
+                    <span>{{ it.note }}{{ segment(it) ? ' · ' + segment(it) : '' }}</span>
+                  </span>
+                  @if (clips.keys().has(it.clipKey)) { <span class="chip ok">My clip</span> }
+                </button>
+              </li>
+            }
+          </ol>
+          <div class="pl-opts pl-sep">
+            <label class="switch"><input type="checkbox" [checked]="player.loop()" (change)="player.loop.set($any($event.target).checked)"> Loop this video</label>
+            <label class="switch"><input type="checkbox" [checked]="player.autoNext()" (change)="player.setAutoNext($any($event.target).checked)"> Play next automatically</label>
+          </div>
+
+          <div class="pl-clip">
+            @if (hasClip()) {
+              <span class="chip ok">My clip saved · plays offline</span>
+              @if (c.yt) {
+                <button type="button" class="btn link" (click)="useYouTube.set(!useYouTube())">{{ useYouTube() ? 'Play my clip' : 'Play the YouTube demo' }}</button>
+              }
+              <button type="button" class="btn link" (click)="removeClip()">Delete my clip</button>
+            } @else {
+              <button type="button" class="btn ghost" (click)="pick.click()">Add my own clip of this exercise</button>
+              <span class="muted small">10–20 s from your gym. Saved on this phone, plays offline.</span>
+            }
+            @if (clips.error()) { <span class="chip warn">{{ clips.error() }}</span> }
+          </div>
+
+        </div>
+      }
+      <input #pick type="file" accept="video/*" hidden (change)="addClip($event)">
+    </div>
+  </section>
+}

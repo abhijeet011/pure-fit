@@ -27,7 +27,9 @@ export function restToSeconds(rest: string): number {
 }
 
 function safeUrl(u?: string): string | undefined {
-  return u && /^https:\/\//i.test(u) ? u : undefined;
+  // SheetJS gives "&" in links as "&amp;" (e.g. ...?si=abc&amp;t=19); turn it back into "&".
+  const clean = u?.replace(/&amp;/g, '&');
+  return clean && /^https:\/\//i.test(clean) ? clean : undefined;
 }
 
 export function parseSheet(ws: Sheet, utils: Utils): Program {
