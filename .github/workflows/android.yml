@@ -61,4 +61,18 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk $GITHUB_WORKSPACE/pure-fit.apk
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/pure-fit.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pure-fit-apk
+          path: pure-fit.apk
+
+      - name: Publish the APK as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Pure Fit 1.0.${{ github.run_number }}
+          body: Install pure-fit.apk on your Android phone. It updates the app you already have; your logs stay.
+          make_latest: true
+          files: pure-fit.apk
