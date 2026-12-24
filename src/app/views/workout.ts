@@ -4,7 +4,8 @@ import { StoreService } from '../core/store.service';
 import { UiService } from '../core/ui.service';
 import { EquipId, equipLabel, equipmentFor } from '../core/equipment';
 import { DemoVideo } from './demo-video';
-import { PlayInput, PlayerService, withSegmentEnds } from '../core/player.service';
+import { PlayInput, PlayerService } from '../core/player.service';
+import { parseYouTube } from '../core/youtube';
 
 @Component({
   selector: 'app-workout',
@@ -54,17 +55,29 @@ export class WorkoutView {
     });
   });
 
-  /** Today's videos, in order: warm-up moves, then each exercise you're doing. */
+  /**
+   * The warm-up as ONE video. The sheet's warm-up moves all point into the same
+   * short YouTube video at different seconds, so play it whole, from the start.
+   */
+  protected warmupVideo = computed<PlayInput | null>(() => {
+    const first = this.intro()?.generalItems.find((w) => parseYouTube(w.url));
+    const yt = first && parseYouTube(first.url);
+    if (!yt) return null;
+    return {
+      title: 'Warm-up', url: `https://www.youtube.com/watch?v=${yt.id}`, loop: true, clipPrefix: 'warmup:',
+      note: 'Warm-up · whole routine',
+    };
+  });
+
+  /** Today's videos, in order: the warm-up, then each exercise you're doing. */
   protected playlist = computed<PlayInput[]>(() => {
     const it = this.item();
     if (!it || it.day.rest) return [];
-    const warm = withSegmentEnds(this.intro()?.generalItems.filter((w) => !!w.url) || []).map((w) => ({
-      title: w.name, url: w.url, end: w.end, loop: true, clipPrefix: 'warmup:', note: `Warm-up · ${w.amount}`,
-    }));
+    const warm = this.warmupVideo();
     const exercises = this.rows()
       .map((r, i) => ({ title: r.log.performed, url: r.url, note: `Exercise ${i + 1} · ${r.ex.sets} × ${r.ex.reps}` }))
       .filter((x) => !!x.url);
-    return [...warm, ...exercises];
+    return [...(warm ? [warm] : []), ...exercises];
   });
 
   constructor() {

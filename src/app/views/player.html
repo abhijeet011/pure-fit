@@ -12,6 +12,7 @@
             <div class="player-error">
               <p>This video can't play inside the app (YouTube error {{ error() }}).</p>
               <a class="btn primary" [href]="c.url" target="_blank" rel="noopener">Open in YouTube</a>
+              <button type="button" class="btn ghost-dark" (click)="copyLink()">{{ copied() ? 'Link copied ✓' : 'Copy link' }}</button>
             </div>
           }
         } @else {
@@ -78,7 +79,10 @@
               <button type="button" class="btn link" (click)="removeClip()">Delete my clip</button>
             } @else {
               <button type="button" class="btn ghost" (click)="pick.click()">Add my own clip of this exercise</button>
-              <span class="muted small">10–20 s from your gym. Saved on this phone, plays offline.</span>
+              <span class="muted small">Your own recording, or this video downloaded with the link below. Saved on this phone, plays offline.</span>
+            }
+            @if (shareUrl()) {
+              <button type="button" class="btn link" (click)="copyLink()">{{ copied() ? 'Link copied ✓' : 'Copy video link' }}</button>
             }
             @if (clips.error()) { <span class="chip warn">{{ clips.error() }}</span> }
           </div>

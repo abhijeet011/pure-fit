@@ -1,7 +1,9 @@
 <header class="band">
   <div class="wrap">
     @if (next(); as n) {
-      <div class="eyebrow">Week {{ n.journeyWeek }} of 30 · {{ n.phase.level }} · {{ n.phase.title }}</div>
+      <div class="eyebrow">
+        Week {{ n.journeyWeek }} of 30 · {{ n.phase.level }} · {{ n.phase.title }}
+      </div>
       <h1>{{ n.day.name }}</h1>
     } @else if (store.hasPrograms()) {
       <div class="eyebrow">All loaded weeks</div>
@@ -18,8 +20,12 @@
     <div class="phase-bars" aria-label="Progress per phase">
       @for (p of store.phaseProgress(); track p.phase.program) {
         <div class="phase-bar" [class.dim]="!p.loaded">
-          <div class="spread tiny"><span>{{ p.phase.level }}</span><span>{{ p.done }}/{{ p.total || '–' }}</span></div>
-          <div class="bar thin"><span [style.width.%]="p.total ? (p.done / p.total) * 100 : 0"></span></div>
+          <div class="spread tiny">
+            <span>{{ p.phase.level }}</span><span>{{ p.done }}/{{ p.total || '–' }}</span>
+          </div>
+          <div class="bar thin">
+            <span [style.width.%]="p.total ? (p.done / p.total) * 100 : 0"></span>
+          </div>
         </div>
       }
     </div>
@@ -31,7 +37,10 @@
         <div>
           <div class="eyebrow-ink">Done today ✓</div>
           <h2>{{ d.item.day.name }}</h2>
-          <p class="muted small">Week {{ d.item.journeyWeek }} · {{ d.item.day.rest ? 'Rest day' : d.sets + ' sets ticked' }}</p>
+          <p class="muted small">
+            Week {{ d.item.journeyWeek }} ·
+            {{ d.item.day.rest ? 'Rest day' : d.sets + ' sets ticked' }}
+          </p>
         </div>
         @if (!d.item.day.rest) {
           <button type="button" class="btn ghost" (click)="ui.openWorkout(d.item.key)">View</button>
@@ -56,7 +65,9 @@
     <section class="card">
       <div class="chips">
         <span class="chip">{{ n.weekInfo.block }}</span>
-        @if (n.weekInfo.deload) { <span class="chip yellow">Lighter week</span> }
+        @if (n.weekInfo.deload) {
+          <span class="chip yellow">Lighter week</span>
+        }
         @if (!n.day.rest) {
           <span class="chip">{{ n.day.exercises.length }} exercises</span>
           <span class="chip">{{ setCount() }} sets</span>
@@ -73,9 +84,13 @@
             Take today off from the gym. Recovery is when the muscle is built.
           }
         </p>
-        <button type="button" class="btn primary big" (click)="restDone()">Mark rest day done</button>
+        <button type="button" class="btn primary big" (click)="restDone()">
+          Mark rest day done
+        </button>
         @if (n.day.optionalRest) {
-          <button type="button" class="btn ghost big" (click)="store.skip(n)">Skip rest, next workout</button>
+          <button type="button" class="btn ghost big" (click)="store.skip(n)">
+            Skip rest, next workout
+          </button>
         }
       } @else {
         <ol class="ex-list">
@@ -86,15 +101,21 @@
             </li>
           }
         </ol>
-        <button type="button" class="btn primary big" (click)="start()">{{ started() ? 'Continue workout' : 'Start workout' }}</button>
+        <button type="button" class="btn primary big" (click)="start()">
+          {{ started() ? 'Continue workout' : 'Start workout' }}
+        </button>
         @if (confirmSkip()) {
           <div class="confirm-inline">
             <span>Skip {{ n.day.name }}?</span>
             <button type="button" class="btn danger" (click)="skip()">Yes, skip</button>
-            <button type="button" class="btn ghost" (click)="confirmSkip.set(false)">Keep it</button>
+            <button type="button" class="btn ghost" (click)="confirmSkip.set(false)">
+              Keep it
+            </button>
           </div>
         } @else {
-          <button type="button" class="btn link" (click)="confirmSkip.set(true)">Skip this day</button>
+          <button type="button" class="btn link" (click)="confirmSkip.set(true)">
+            Skip this day
+          </button>
         }
       }
     </section>
@@ -104,9 +125,15 @@
       <div class="chips week-chips">
         @for (d of week(); track d.key) {
           @let s = store.statusOf(d.key);
-          <button type="button" class="day-chip" [class.done]="s === 'done'" [class.next]="d.key === n.key"
-                  [class.skipped]="s === 'skipped'" [class.progress]="s === 'in-progress' && d.key !== n.key"
-                  (click)="ui.openWorkout(d.key)">
+          <button
+            type="button"
+            class="day-chip"
+            [class.done]="s === 'done'"
+            [class.next]="d.key === n.key"
+            [class.skipped]="s === 'skipped'"
+            [class.progress]="s === 'in-progress' && d.key !== n.key"
+            (click)="ui.openWorkout(d.key)"
+          >
             {{ s === 'done' ? '✓ ' : '' }}{{ shortName(d) }}
           </button>
         }
@@ -116,7 +143,9 @@
     <section class="card">
       <h2>Every loaded day is done or skipped</h2>
       <p>Great work. Load any missing program in Setup, or look back at your progress.</p>
-      <button type="button" class="btn primary big" (click)="ui.go('progress')">See progress</button>
+      <button type="button" class="btn primary big" (click)="ui.go('progress')">
+        See progress
+      </button>
     </section>
   }
 </div>

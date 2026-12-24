@@ -136,17 +136,3 @@ export class PlayerService {
     }
   }
 }
-
-/**
- * Warm-up moves in the spreadsheets all point into ONE 50-second video at different
- * seconds. Give each move an end time (where the next move starts) so it plays only its part.
- */
-export function withSegmentEnds<T extends { url?: string }>(list: T[]): (T & { end?: number })[] {
-  const refs = list.map((x) => parseYouTube(x.url));
-  return list.map((x, i) => {
-    const r = refs[i];
-    if (!r) return x;
-    const later = refs.filter((o) => o && o.id === r.id && o.start > r.start).map((o) => o!.start);
-    return later.length ? { ...x, end: Math.min(...later) } : x;
-  });
-}

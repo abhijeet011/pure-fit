@@ -34,3 +34,22 @@ export function thumbnailUrl(id: string): string {
 export function clock(sec: number): string {
   return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 }
+
+/** A clean link to share or download: youtu.be/ID?t=… for YouTube, else the link as given. */
+export function shareLink(url?: string): string {
+  if (!url) return '';
+  const yt = parseYouTube(url);
+  if (yt) return `https://youtu.be/${yt.id}${yt.start ? `?t=${yt.start}` : ''}`;
+  return url.replace(/&amp;/g, '&');
+}
+
+/** Copy text to the clipboard. If the clipboard is blocked, show it so it can be copied by hand. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    window.prompt('Copy this link:', text);
+    return false;
+  }
+}

@@ -111,6 +111,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .watch.playing { background: var(--orange); }
 .watch.small-watch { min-height: 44px; padding: 0 12px; font-size: 13px; background: var(--soft); color: var(--text); border-radius: 10px; }
 .watch.small-watch.playing { background: var(--orange); color: #fff; }
+.demo-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-self: start; }
+.copy-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.copy-link:hover { background: var(--soft); color: var(--text); }
+.copy-link.done { color: var(--orange-ink); }
+.copy-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .play { width: 0; height: 0; border-left: 10px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .play.stop { width: 10px; height: 10px; border: 0; background: currentColor; border-radius: 2px; }
 .player { grid-column: 1 / -1; display: grid; gap: 6px; margin-top: 4px; width: 100% }

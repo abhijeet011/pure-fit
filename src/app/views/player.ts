@@ -2,7 +2,7 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, un
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { PlayItem, PlayerService } from '../core/player.service';
 import { ClipStore } from '../core/clip-store.service';
-import { clock, thumbnailUrl } from '../core/youtube';
+import { clock, copyText, shareLink, thumbnailUrl } from '../core/youtube';
 
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 
@@ -34,6 +34,12 @@ export class PlayerView {
   });
   protected showClip = computed(() => this.hasClip() && !this.useYouTube());
 
+  /** Clean link to the current video (to download it and add it as your own clip). */
+  protected shareUrl = computed(() => shareLink(this.player.current()?.url));
+  /** Shows "Copied ✓" for a moment after Copy link. */
+  protected copied = signal(false);
+  private copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
   protected embedUrl = computed<SafeResourceUrl | null>(() => {
     const c = this.player.current();
     if (!c?.yt) return null;
@@ -64,6 +70,7 @@ export class PlayerView {
       untracked(() => {
         this.error.set(0);
         this.useYouTube.set(false);
+        this.copied.set(false);
       });
     });
     // Load the saved clip for the current video.
@@ -91,6 +98,16 @@ export class PlayerView {
 
   protected toggleList(): void {
     this.player.listOpen.update((v) => !v);
+  }
+
+  /** Copy the video's link, e.g. to download it and add it back as your own clip. */
+  protected async copyLink(): Promise<void> {
+    const url = this.shareUrl();
+    if (!url) return;
+    if (!(await copyText(url))) return;
+    this.copied.set(true);
+    if (this.copiedTimer) clearTimeout(this.copiedTimer);
+    this.copiedTimer = setTimeout(() => this.copied.set(false), 2000);
   }
 
   // ---------- Your own clips ----------

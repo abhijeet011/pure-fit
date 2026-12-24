@@ -52,11 +52,13 @@
         </div>
         @if (intro(); as intro) {
           @if (intro.general) { <p class="muted small pre">{{ intro.general }}</p> }
+          @if (warmupVideo(); as wv) {
+            <app-demo [url]="wv.url" [title]="wv.title" label="Watch warm-up" />
+          }
           <ul class="rows">
             @for (w of intro.generalItems; track $index) {
               <li class="line">
                 <div><b>{{ w.amount }}</b> · {{ w.name }}</div>
-                <app-demo [url]="w.url" [title]="w.name" size="small" label="Watch" />
               </li>
             }
           </ul>
