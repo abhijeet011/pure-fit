@@ -17,6 +17,7 @@ export class WorkoutView {
   protected ui = inject(UiService);
   protected player = inject(PlayerService);
   protected confirmSkip = signal(false);
+  protected confirmCatchUp = signal(false);
   /** Index of the exercise whose "Equipment not available?" list is open (-1 = none). */
   protected altOpen = signal(-1);
 
@@ -30,6 +31,11 @@ export class WorkoutView {
     return it ? this.store.programs()[it.program]?.info.intro || null : null;
   });
   protected status = computed(() => this.store.statusOf(this.ui.openKey()));
+  /** Open days before this one, for "mark all earlier days done". */
+  protected openBefore = computed(() => {
+    const it = this.item();
+    return it ? this.store.openBefore(it).length : 0;
+  });
 
   /** One entry per plan exercise, lined up with its log. */
   protected rows = computed(() => {
@@ -210,6 +216,13 @@ export class WorkoutView {
     if (it) this.store.skip(it);
     this.confirmSkip.set(false);
     this.ui.go('today');
+  }
+
+  /** Mark every open day before this one done, so Today continues from here. */
+  protected catchUp(): void {
+    const it = this.item();
+    if (it) this.store.markDoneBefore(it);
+    this.confirmCatchUp.set(false);
   }
 
   protected restDone(): void {

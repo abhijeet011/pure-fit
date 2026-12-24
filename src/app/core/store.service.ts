@@ -153,7 +153,7 @@ export class StoreService {
   readonly doneToday = computed(() => {
     const t = todayLocal();
     return Object.values(this.logs())
-      .filter((l) => l.status === 'done' && l.date === t)
+      .filter((l) => l.status === 'done' && l.date === t && !l.catchUp)
       .sort((a, b) => b.updatedAt - a.updatedAt);
   });
 
@@ -267,12 +267,45 @@ export class StoreService {
     this.storage.set(logKey(item.key), log);
   }
 
+  /** Mark a day done without logging sets. Anything already logged for it is kept. */
+  markDone(item: PathItem): void {
+    const saved = this.logs()[item.key];
+    if (saved?.exercises?.length) { this.finish(saved); return; }
+    this.markRestDone(item); // an empty "done" record; works for workout days too
+  }
+
+  /** Days before this one that are still open (not done or skipped). */
+  openBefore(item: PathItem): PathItem[] {
+    const logs = this.logs();
+    return this.path().filter((i) => {
+      const s = logs[i.key]?.status;
+      return i.index < item.index && s !== 'done' && s !== 'skipped';
+    });
+  }
+
+  /** Catch up: mark every open day before this one done, so the path continues from here. */
+  markDoneBefore(item: PathItem): void {
+    const logs = this.logs();
+    const now = Date.now();
+    const entries: [string, unknown][] = this.openBefore(item).map((i) => {
+      const saved = logs[i.key];
+      const log: SessionLog = saved
+        ? { ...saved, status: 'done', updatedAt: now, catchUp: true }
+        : {
+            id: i.key, program: i.program, week: i.week, day: i.dayIndex, status: 'done', date: todayLocal(),
+            updatedAt: now, warmupDone: false, exercises: [], notes: '', catchUp: true,
+          };
+      return [logKey(i.key), log];
+    });
+    if (entries.length) this.storage.setMany(entries);
+  }
+
   /** Undo a done/skipped mark so the day counts as open again. */
   reopen(key: string): void {
     const log = this.logs()[key];
     if (!log) return;
     if (!log.exercises.length) this.storage.remove([logKey(key)]);
-    else this.storage.set(logKey(key), { ...log, status: 'in-progress', updatedAt: Date.now() });
+    else this.storage.set(logKey(key), { ...log, status: 'in-progress', updatedAt: Date.now(), catchUp: false });
   }
 
   updateSettings(patch: Partial<Settings>): void {

@@ -104,6 +104,17 @@
         <button type="button" class="btn primary big" (click)="start()">
           {{ started() ? 'Continue workout' : 'Start workout' }}
         </button>
+        @if (confirmDone()) {
+          <div class="confirm-inline">
+            <span>Mark {{ n.day.name }} done without logging sets?</span>
+            <button type="button" class="btn primary" (click)="markDone()">Yes, mark done</button>
+            <button type="button" class="btn ghost" (click)="confirmDone.set(false)">Cancel</button>
+          </div>
+        } @else {
+          <button type="button" class="btn link" (click)="confirmDone.set(true); confirmSkip.set(false)">
+            Already did it? Mark done
+          </button>
+        }
         @if (confirmSkip()) {
           <div class="confirm-inline">
             <span>Skip {{ n.day.name }}?</span>
@@ -113,7 +124,7 @@
             </button>
           </div>
         } @else {
-          <button type="button" class="btn link" (click)="confirmSkip.set(true)">
+          <button type="button" class="btn link" (click)="confirmSkip.set(true); confirmDone.set(false)">
             Skip this day
           </button>
         }

@@ -21,6 +21,21 @@
       </div>
     }
 
+    @if (openBefore()) {
+      <div class="card notice">
+        @if (confirmCatchUp()) {
+          <div class="confirm-inline">
+            <span>Mark the {{ openBefore() }} open {{ openBefore() === 1 ? 'day' : 'days' }} before this one done? Today will continue from here.</span>
+            <button type="button" class="btn primary" (click)="catchUp()">Yes, mark done</button>
+            <button type="button" class="btn ghost" (click)="confirmCatchUp.set(false)">Cancel</button>
+          </div>
+        } @else {
+          <span>{{ openBefore() }} earlier {{ openBefore() === 1 ? 'day is' : 'days are' }} still open.</span>
+          <button type="button" class="btn ghost" (click)="confirmCatchUp.set(true)">Mark earlier days done</button>
+        }
+      </div>
+    }
+
     @if (it.day.rest) {
       <section class="card">
         <div class="chips">

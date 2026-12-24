@@ -91,6 +91,8 @@ export interface SessionLog {
   warmupDone: boolean;
   exercises: ExerciseLog[];
   notes: string;
+  /** Marked done in bulk ("mark all earlier days done"), not trained today. */
+  catchUp?: boolean;
 }
 
 export interface Settings {

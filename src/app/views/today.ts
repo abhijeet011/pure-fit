@@ -10,6 +10,7 @@ export class TodayView {
   protected store = inject(StoreService);
   protected ui = inject(UiService);
   protected confirmSkip = signal(false);
+  protected confirmDone = signal(false);
 
   protected next = this.store.next;
 
@@ -71,6 +72,13 @@ export class TodayView {
     const n = this.next();
     if (n) this.store.skip(n);
     this.confirmSkip.set(false);
+  }
+
+  /** Mark the next workout done without logging sets. */
+  protected markDone(): void {
+    const n = this.next();
+    if (n) this.store.markDone(n);
+    this.confirmDone.set(false);
   }
 
   protected restDone(): void {
